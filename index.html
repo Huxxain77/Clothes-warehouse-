@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-10f">
+<meta name="app-version" content="2026-12-10g">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -49,6 +49,11 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
 .ci.editing{background:rgba(var(--gold-rgb),.22);outline:1.5px solid var(--gold)}
 .tbl-scroll table td{overflow-wrap:anywhere}
 .tbl-scroll .ci{max-width:100%;text-wrap:balance}
+.tbl-card{position:relative}
+.jump-btns{position:absolute;left:5px;bottom:12px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.jump-btns button{pointer-events:auto;opacity:.92;width:34px;height:34px;border-radius:50%;border:1px solid var(--brd);background:var(--surf2);color:var(--gold);font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(var(--sh-rgb),.3);display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;animation:cmin .16s var(--ease-out,ease)}
+.jump-btns button[hidden]{display:none}
+.jump-btns button:active{transform:scale(.92)}
 .ci.picked{background:rgba(var(--gold-rgb),.18)}
 @keyframes cmin{from{opacity:0;transform:scale(.92) translateY(-4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cmenu{animation:none}}
@@ -524,6 +529,7 @@ body.has-bottom-nav .toast{bottom:calc(7.4rem + env(safe-area-inset-bottom,0px))
           <tbody id="tBody"></tbody>
         </table>
       </div>
+      <div class="jump-btns"><button type="button" id="jumpUp" aria-label="إلى بداية الجدول" hidden>▲</button><button type="button" id="jumpDn" aria-label="إلى نهاية الجدول" hidden>▼</button></div>
     </div>
   </div>
 </div>
@@ -682,7 +688,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-10f";
+var APP_VERSION="2026-12-10g";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1271,6 +1277,22 @@ document.addEventListener("click",function(e){if(cmenuEl&&!cmenuEl.contains(e.ta
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCellMenu();});
 window.addEventListener("scroll",closeCellMenu,true);
 window.addEventListener("resize",closeCellMenu);
+
+(function(){
+  var sc,up,dn;
+  function sc_(){return document.querySelector("#tblCard .tbl-scroll");}
+  function upd(){sc=sc_();if(!sc)return;var max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop;
+    up.hidden=!(max>160&&t>80);dn.hidden=!(max>160&&t<max-80);}
+  function go(y){var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;sc_().scrollTo({top:y,behavior:rm?"auto":"smooth"});}
+  document.addEventListener("DOMContentLoaded",function(){
+    sc=sc_();up=document.getElementById("jumpUp");dn=document.getElementById("jumpDn");if(!sc||!up)return;
+    sc.addEventListener("scroll",upd,{passive:true});
+    up.addEventListener("click",function(){go(0);});
+    dn.addEventListener("click",function(){var s=sc_();go(s.scrollHeight);});
+    if(window.ResizeObserver){new ResizeObserver(upd).observe(sc.querySelector("table"));new ResizeObserver(upd).observe(sc);}
+    window.addEventListener("resize",upd);upd();
+  });
+})();
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
