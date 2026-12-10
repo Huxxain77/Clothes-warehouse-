@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-10-14a">
+<meta name="app-version" content="2026-12-10a">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#F1ECE2">
+<meta name="theme-color" content="#E6E4DF">
+<script>(function(){var t=null;try{t=localStorage.getItem("wh_theme")}catch(e){}if(t!=="dark"&&t!=="light")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";})();</script>
 <meta name="color-scheme" content="light">
 <title>خياط الشباب الذهبي</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -31,7 +32,13 @@
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
-:root{color-scheme:light;--bg:#F1ECE2;--surf:#FFFBF2;--surf2:#EAE1CF;--brd:#D9CCB0;--gold:#9A6A1C;--gold2:#C08A2E;--txt:#2A2318;--mut:#75684F;--grn:#1E7F46;--red:#B83228;--on:#FFF8E8;--gold-rgb:154,106,28;--ink-rgb:42,35,24;--brd-rgb:217,204,176;--sh-rgb:80,55,15;}
+:root{color-scheme:light;--bg:#E6E4DF;--surf:#F3F2EE;--surf2:#DAD7D0;--brd:#C9C5BB;--gold:#82652A;--gold2:#A98B4C;--txt:#2D2B27;--mut:#6E6B63;--grn:#1E7F46;--red:#B83228;--on:#F6F4EE;--gold-rgb:130,101,42;--ink-rgb:45,43,39;--brd-rgb:201,197,187;--sh-rgb:60,55,45;--ov-rgb:45,43,39;}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1E1D1A;--surf:#292723;--surf2:#34312C;--brd:#403D36;--gold:#D0AE68;--gold2:#E2C98E;--txt:#ECE8DF;--mut:#A09B8E;--grn:#5FBF85;--red:#E57B70;--on:#1E1D1A;--gold-rgb:208,174,104;--ink-rgb:236,232,223;--brd-rgb:64,61,54;--sh-rgb:0,0,0;--ov-rgb:0,0,0}
+:root[data-theme=dark] .bottom-nav{background:rgba(58,54,47,.94);border-color:rgba(255,255,255,.09);box-shadow:0 10px 26px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.theme-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-size:1rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .15s var(--ease-out,ease)}
+:root[data-theme=dark] th:not(.th-num){filter:brightness(1.55)}
+.theme-btn:active{transform:scale(.92)}
+html{transition:background-color .25s ease}
 html{background:var(--bg);overscroll-behavior-y:none}
 body{overscroll-behavior-y:none}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -143,7 +150,7 @@ tr:hover .del-r{opacity:1}
 .btn-s{background:var(--surf2);color:var(--txt);border:1px solid var(--brd)}
 .btn-s:hover{background:var(--brd)}
 .btn-sm{padding:.32rem .7rem;font-size:.79rem;border-radius:8px}
-.ov{position:fixed;inset:0;background:rgba(var(--ink-rgb),.45);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);animation:fov .18s ease}
+.ov{position:fixed;inset:0;background:rgba(var(--ov-rgb),.45);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);animation:fov .18s ease}
 @keyframes fov{from{opacity:0}to{opacity:1}}
 .modal{background:var(--surf);border:1px solid var(--brd);border-radius:19px;padding:1.8rem;width:90%;max-width:440px;box-shadow:0 18px 55px rgba(var(--sh-rgb),.28);animation:mup .2s ease;direction:rtl;max-height:90vh;overflow-y:auto}
 @keyframes mup{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -305,7 +312,7 @@ th,td{padding-inline:.6rem}
 .srch-bar.on,.add-yr-bar.on{animation:pgIn .22s var(--ease-out)}
 
 /* النوافذ */
-.ov{background:rgba(var(--ink-rgb),calc(.45 * var(--ovo,1)));animation:fov .22s ease-out}
+.ov{background:rgba(var(--ov-rgb),calc(.45 * var(--ovo,1)));animation:fov .22s ease-out}
 .ov.snap{transition:background-color .3s var(--ease-drawer)}
 .modal{animation:popIn .2s var(--ease-out)}
 @keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -403,6 +410,7 @@ body.has-bottom-nav .toast{bottom:calc(7.4rem + env(safe-area-inset-bottom,0px))
     <span class="hl" id="bcYr"></span>
   </div>
   <div style="display:flex;align-items:center;gap:.6rem">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الثيم">🌙</button>
     <button class="undo-chip" id="undoChip" hidden onclick="doUndo()" aria-label="تراجع عن آخر عملية">↩️</button>
     <span class="cloud-badge" id="cloudBadge" onclick="openSpeedInfo()" style="cursor:pointer">☁️ جاهز</span>
   </div>
@@ -655,7 +663,10 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-10-14a";
+var APP_VERSION="2026-12-10a";
+function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
+(function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
 function openSpeedInfo(){
   var T=window.__T||{},list=document.getElementById("speedList");
   var fromSW=(navigator.serviceWorker&&navigator.serviceWorker.controller)?"الجهاز (كاش)":"الإنترنت";
