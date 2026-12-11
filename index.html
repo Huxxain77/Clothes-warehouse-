@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11s">
+<meta name="app-version" content="2026-12-11t">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -143,6 +143,9 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
 .bn-item{z-index:1}
 .bn-item.active{background:transparent!important}
 .bn-item.active::after{display:block}
+:root.tl-open .bn-item.active:not(#bnTl)::after{display:none}
+:root.tl-open .bn-item.active:not(#bnTl){background:transparent!important}
+:root.tl-open .bn-item.active:not(#bnTl) svg{stroke-width:2}
 .bn-item svg{transition:stroke-width .2s,transform .3s cubic-bezier(.34,1.5,.64,1)}
 .bn-item.active svg{transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.bottom-nav,.bn-lens,.bn-item svg{transition:none!important}.bottom-nav.pressing{transform:none}}
@@ -303,19 +306,19 @@ tr:hover .del-r{opacity:1}
 .bottom-nav-wrap{position:fixed;bottom:calc(1.7rem + env(safe-area-inset-bottom,0px));transform:translate3d(0,calc(var(--kb,0px) * -1),0);will-change:transform;left:0;right:0;display:flex;justify-content:center;z-index:95;padding:0 1rem;pointer-events:none}
 .bottom-nav{
   display:flex;align-items:center;justify-content:space-between;gap:.25rem;
-  width:min(100%,330px);padding:.4rem;border-radius:999px;pointer-events:auto;
+  width:min(100%,300px);padding:.4rem;border-radius:999px;pointer-events:auto;
   background:rgba(43,36,24,.94);
   -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
   border:1px solid rgba(0,0,0,.08);
   box-shadow:0 10px 26px rgba(80,55,15,.35),0 2px 6px rgba(80,55,15,.2);
 }
 .bn-item{
-  flex:1;height:50px;display:flex;align-items:center;justify-content:center;
+  flex:1;height:58px;display:flex;align-items:center;justify-content:center;
   background:transparent;border:none;border-radius:999px;color:#F6EFDD;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   transition:background .25s ease,transform .15s ease;
 }
-.bn-item svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s}
+.bn-item svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s}
 .bn-item:active{transform:scale(.92)}
 .bn-item.active{background:rgba(255,255,255,.16)}
 .bn-item.active svg{stroke-width:2.6}
@@ -416,7 +419,7 @@ th,td{padding-inline:.6rem}
 @media(hover:none){.btn-g:hover{transform:none;box-shadow:none}.btn-s:hover{background:var(--surf2)}.yr-card:hover{transform:none;border-color:var(--brd);box-shadow:none}.yr-card:hover .yc-arrow{transform:none;color:var(--mut)}}
 
 /* مؤشر التبويب النشط ينرسم لما تنتقل */
-.bn-item::after{content:"";position:absolute;bottom:4px;left:50%;width:20px;height:3.5px;margin-left:-10px;border-radius:99px;background:#F3E7C8;box-shadow:0 0 8px rgba(243,231,200,.55);transform:scaleX(0);opacity:0}
+.bn-item::after{content:"";position:absolute;bottom:5px;left:50%;width:22px;height:3.5px;margin-left:-10px;border-radius:99px;background:#F3E7C8;box-shadow:0 0 8px rgba(243,231,200,.55);transform:scaleX(0);opacity:0}
 .bn-item.active::after{animation:tabInd .35s var(--ease-out) forwards}
 @keyframes tabInd{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 
@@ -517,7 +520,7 @@ body.has-bottom-nav .toast{bottom:calc(7.4rem + env(safe-area-inset-bottom,0px))
   بدون نت: هذي آخر بيانات محفوظة على الجهاز، وممكن ما تكون الأحدث
 </div>
 <header class="hdr">
-  <button class="btn btn-s" onclick="goHome()" style="font-size:.85rem;padding:.4rem .9rem;">🏠 الرئيسية</button>
+  <div style="display:flex;align-items:center;gap:.5rem"><button class="btn btn-s" onclick="goHome()" style="font-size:.85rem;padding:.4rem .9rem;">🏠 الرئيسية</button><button class="theme-btn" id="impBtn" onclick="document.getElementById('xlsxInput').click()" aria-label="استيراد Excel" title="استيراد ملف Excel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 17.5v1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg></button></div>
   <div class="bc" id="bc">
     <span class="back" onclick="goHome()">الرئيسية</span>
     <span class="arr">›</span>
@@ -778,7 +781,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11s";
+var APP_VERSION="2026-12-11t";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1667,15 +1670,11 @@ loadDB();
 </div>
 <div class="bottom-nav-wrap">
   <div class="bottom-nav" id="bottomNav">
-    <span class="bn-lens" id="bnLens" aria-hidden="true"></span>
     <button class="bn-item" id="bnYr" aria-label="إضافة سنة" onclick="toggleAddYr()">
       <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>
     </button>
     <button class="bn-item" id="bnSrch" aria-label="بحث" onclick="toggleSrch()">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.2 16.2"/></svg>
-    </button>
-    <button class="bn-item" aria-label="استيراد Excel" onclick="document.getElementById('xlsxInput').click()">
-      <svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 17.5v1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg>
     </button>
       <button class="bn-item" id="bnTl" aria-label="الخياطون" onclick="toggleTailors()">
       <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6 20 16M8.2 16.4 20 8"/></svg>
