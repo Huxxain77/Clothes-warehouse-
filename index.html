@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11e">
+<meta name="app-version" content="2026-12-11f">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -721,7 +721,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11e";
+var APP_VERSION="2026-12-11f";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1055,6 +1055,7 @@ function delRow(idx){
 /* ═══ UNDO (يحفظ نسخة قبل كل تعديل، آخر 15 عملية، في ذاكرة الصفحة فقط) ═══ */
 var undoStack=[],undoTimer=null;
 function pushUndo(label){
+  tlUndoStack.length=0;
   try{undoStack.push({label:label,snap:JSON.stringify(db)});}catch(e){return;}
   if(undoStack.length>15)undoStack.shift();
   refreshUndoUI();
@@ -1073,6 +1074,7 @@ function showUndoBar(msg){
 }
 function hideUndoBar(){var b=document.getElementById("undoBar");if(b)b.classList.remove("on");clearTimeout(undoTimer);}
 function doUndo(){
+  if(tlUndoStack.length){tlRestore();return;}
   var it=undoStack.pop();
   if(!it)return;
   editInfo=null;
@@ -1399,10 +1401,23 @@ function tlAddTailor(){
   if(tl.tailors.some(function(t){return normName(t.name)===nn;})){toast("هذا الخياط موجود","err");return;}
   tl.tailors.push({id:tlUid(),name:n,customers:[]});tlSave();i.value="";tlRenderAll();toast("تمت إضافة الخياط","ok");
 }
+var tlUndoStack=[];
+function tlShowUndo(msg){
+  var b=document.getElementById("undoBar");document.getElementById("undoMsg").textContent="🗑 "+msg;
+  b.classList.add("on");clearTimeout(undoTimer);undoTimer=setTimeout(function(){hideUndoBar();tlUndoStack.length=0;},5000);
+}
+function tlRestore(){
+  var it=tlUndoStack.pop();if(!it)return;
+  if(it.kind==="t"){tl.tailors.splice(Math.min(it.idx,tl.tailors.length),0,it.t);}
+  else{var t=tl.tailors.filter(function(x){return x.id===it.tid;})[0];if(!t){toast("الخياط غير موجود","err");return;}t.customers.splice(Math.min(it.idx,t.customers.length),0,it.c);}
+  tlSave();tlRenderAll();
+  if(tlUndoStack.length){tlShowUndo("تم حذف عنصر");}else hideUndoBar();
+  toast("تم التراجع","ok");
+}
 function tlDelTailor(id){
-  var t=tl.tailors.filter(function(x){return x.id===id;})[0];if(!t)return;
-  if(t.customers.length&&!confirm("حذف الخياط «"+t.name+"» مع "+t.customers.length+" زبون؟"))return;
-  tl.tailors=tl.tailors.filter(function(x){return x.id!==id;});tlSave();tlRenderAll();
+  var i=-1;tl.tailors.forEach(function(x,k){if(x.id===id)i=k;});if(i<0)return;
+  var t=tl.tailors.splice(i,1)[0];tlUndoStack.push({kind:"t",idx:i,t:t});
+  tlSave();tlRenderAll();tlShowUndo("تم حذف الخياط «"+t.name+"»"+(t.customers.length?" مع "+t.customers.length+" زبون":""));
 }
 function tlRenderTailors(){
   var ul=document.getElementById("tlTL");if(!ul)return;
@@ -1429,7 +1444,9 @@ function tlAddCust(){
 }
 function tlDelCust(tid,cid){
   var t=tl.tailors.filter(function(x){return x.id===tid;})[0];if(!t)return;
-  t.customers=t.customers.filter(function(c){return c.id!==cid;});tlSave();tlRenderAll();
+  var i=-1;t.customers.forEach(function(c,k){if(c.id===cid)i=k;});if(i<0)return;
+  var c=t.customers.splice(i,1)[0];tlUndoStack.push({kind:"c",tid:tid,idx:i,c:c});
+  tlSave();tlRenderAll();tlShowUndo("تم حذف الزبون «"+c.name+"»");
 }
 function tlRenderCust(){
   var ul=document.getElementById("tlCL");if(!ul)return;
