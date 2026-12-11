@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11d">
+<meta name="app-version" content="2026-12-11e">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -63,7 +63,8 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
 @media(prefers-reduced-motion:reduce){.tl-page.on{animation:none}}
 .tl-hdr{display:flex;align-items:center;gap:.7rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) 1rem .7rem;background:var(--surf);border-bottom:1px solid var(--brd)}
 .tl-back{width:40px;height:40px;border-radius:12px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-size:1.4rem;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tl-title{font-weight:800;font-size:1.05rem;flex:1}
+.tl-title{font-weight:800;font-size:.98rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-home{font-size:.8rem!important;padding:.4rem .7rem!important;white-space:nowrap}
 .tl-sync{font-size:.74rem;color:var(--mut)}
 .tl-tabs{display:flex;gap:.4rem;padding:.7rem 1rem 0;max-width:520px;width:100%;margin:0 auto}
 .tl-tabs button{flex:1;padding:.6rem .3rem;border-radius:11px;border:1px solid var(--brd);background:var(--surf);color:var(--mut);font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -720,7 +721,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11d";
+var APP_VERSION="2026-12-11e";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1346,7 +1347,8 @@ window.addEventListener("resize",closeCellMenu);
 var TL_URL="https://firestore.googleapis.com/v1/projects/"+FB_PROJECT+"/databases/(default)/documents/warehouse/tailors";
 var tl={tailors:[]},tlLoaded=false,tlTimer=null,tlView="search";
 function tlLocal(){try{var r=JSON.parse(localStorage.getItem("wh_tl")||"null");if(r&&r.tailors)tl=r;}catch(e){}}
-function tlSyncTxt(t){var e=document.getElementById("tlSync");if(e)e.textContent=t||"";}
+function tlSyncTxt(t){var e=document.getElementById("tlSync");if(!e)return;e.textContent=t||"";e.style.display=t?"":"none";e.className="cloud-badge"+(/⏳/.test(t||"")?" sync":/⚠|📵/.test(t||"")?" warn":"");}
+function tlHome(){closeTailors();if(typeof goHome==="function")goHome();}
 function tlSave(){
   try{localStorage.setItem("wh_tl",JSON.stringify(tl));}catch(e){}
   clearTimeout(tlTimer);tlSyncTxt("⏳ حفظ...");
@@ -1524,8 +1526,9 @@ loadDB();
 <div class="tl-page" id="tlPage" aria-hidden="true">
   <div class="tl-hdr">
     <button type="button" class="tl-back" onclick="closeTailors()" aria-label="رجوع">›</button>
-    <div class="tl-title">✂️ الخياطون وزبائنهم</div>
-    <span class="tl-sync" id="tlSync"></span>
+    <div class="tl-title">✂️ الخياطون</div>
+    <span class="cloud-badge" id="tlSync" style="display:none"></span>
+    <button type="button" class="btn btn-s tl-home" onclick="tlHome()">🏠 الرئيسية</button>
   </div>
   <div class="tl-tabs" id="tlTabs">
     <button type="button" data-v="search" class="on" onclick="tlTab('search')">🔍 بحث</button>
