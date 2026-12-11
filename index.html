@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11h">
+<meta name="app-version" content="2026-12-11i">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -286,7 +286,8 @@ tr:hover .del-r{opacity:1}
 @media(max-width:600px){.home-wrap,.yr-wrap{padding:1rem}.yr-bar{flex-direction:column;align-items:stretch}}
 
 /* BOTTOM NAV BAR — floating dark pill (Instagram style) */
-.bottom-nav-wrap{position:fixed;bottom:calc(1.7rem + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;z-index:95;padding:0 1rem;pointer-events:none}
+:root.kb-open .bottom-nav-wrap{bottom:calc(.7rem + var(--kb,0px) + var(--kbx,0px))}
+.bottom-nav-wrap{position:fixed;bottom:calc(1.7rem + env(safe-area-inset-bottom,0px) + var(--kb,0px));transition:bottom .22s var(--ease-out,ease);left:0;right:0;display:flex;justify-content:center;z-index:95;padding:0 1rem;pointer-events:none}
 .bottom-nav{
   display:flex;align-items:center;justify-content:space-between;gap:.25rem;
   width:min(100%,330px);padding:.4rem;border-radius:999px;pointer-events:auto;
@@ -764,7 +765,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11h";
+var APP_VERSION="2026-12-11i";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1520,6 +1521,17 @@ document.addEventListener("keydown",function(e){
   else if(id==="tlTN"){e.preventDefault();tlAddTailor();}
   else if(id==="tlQ"){e.preventDefault();e.target.blur();}
 });
+(function(){
+  var vv=window.visualViewport;if(!vv)return;
+  function kb(){
+    var k=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
+    var on=k>120,r=document.documentElement;
+    r.style.setProperty("--kb",on?k+"px":"0px");
+    r.style.setProperty("--kbx",on?"58px":"0px");
+    r.classList.toggle("kb-open",on);
+  }
+  vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);window.addEventListener("orientationchange",kb);kb();
+})();
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
