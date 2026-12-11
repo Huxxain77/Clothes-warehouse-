@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11t">
+<meta name="app-version" content="2026-12-11u">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -781,7 +781,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11t";
+var APP_VERSION="2026-12-11u";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1440,6 +1440,14 @@ function openTailors(){
   if(!tlLoaded)tlLoad();else tlRenderAll();
   history.pushState({tl:1},"");
 }
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(".bn-item");
+  if(!b||b.id==="bnTl"||!document.documentElement.classList.contains("tl-open"))return;
+  var bar=b.id==="bnYr"?document.getElementById("addYrBar"):b.id==="bnSrch"?document.getElementById("srchBar"):null;
+  if(bar)bar.classList.remove("on");
+  closeTailors();
+  if(typeof goHome==="function")goHome();
+},true);
 function closeTailors(fromPop){
   var p=document.getElementById("tlPage");if(!p.classList.contains("on"))return;
   document.documentElement.classList.remove("tl-open");var bt=document.getElementById("bnTl");if(bt)bt.classList.remove("active");
