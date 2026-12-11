@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11k">
+<meta name="app-version" content="2026-12-11l">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -134,6 +134,18 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
   .tl-view.stag .tl-row,.tl-view.stag .tl-empty{opacity:1}
   .edit-bar{transition:none}
 }
+
+/* ===== nav lens (sliding highlight, spring) ===== */
+.bottom-nav{position:relative;transition:transform .32s cubic-bezier(.34,1.5,.64,1),box-shadow .3s}
+.bottom-nav.pressing{transform:scale(1.03)}
+.bn-lens{position:absolute;top:0;left:0;height:50px;width:50px;border-radius:999px;background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .2s var(--ease-out),transform .28s var(--ease-out);z-index:0}
+.bn-lens.on{opacity:1;transform:none}
+.bn-item{z-index:1}
+.bn-item.active{background:transparent!important}
+.bn-item.active::after{display:none}
+.bn-item svg{transition:stroke-width .2s,transform .3s cubic-bezier(.34,1.5,.64,1)}
+.bn-item.active svg{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.bottom-nav,.bn-lens,.bn-item svg{transition:none!important}.bottom-nav.pressing{transform:none}}
 .theme-btn:active{transform:scale(.92)}
 html{transition:background-color .25s ease}
 html{background:var(--bg);overscroll-behavior-y:none}
@@ -766,7 +778,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11k";
+var APP_VERSION="2026-12-11l";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1537,6 +1549,46 @@ document.addEventListener("keydown",function(e){
   vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",function(){[50,250,500].forEach(function(t){setTimeout(kb,t);});});document.addEventListener("focusout",function(){[50,250,500].forEach(function(t){setTimeout(kb,t);});});window.addEventListener("orientationchange",kb);kb();
 })();
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".bn-item");if(b&&b.id!=="bnTl"&&document.getElementById("tlPage").classList.contains("on"))closeTailors();},true);
+(function(){
+  var nav,lens,cur=null,anim=null,pressT=null,SPRING="cubic-bezier(.34,1.45,.64,1)";
+  var rm=function(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;};
+  function items(){return Array.prototype.slice.call(nav.querySelectorAll(".bn-item"));}
+  function geo(el){var n=nav.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-n.left,w:r.width,y:r.top-n.top,h:r.height};}
+  function place(el,animate){
+    if(!el){lens.classList.remove("on");cur=null;return;}
+    var g=geo(el);if(!g.w)return;
+    lens.style.top=g.y+"px";lens.style.height=g.h+"px";
+    if(!cur||!animate||rm()||!lens.classList.contains("on")){
+      if(anim){anim.cancel();anim=null;}
+      lens.style.transform="";lens.style.left=g.x+"px";lens.style.width=g.w+"px";lens.classList.add("on");cur=el;return;
+    }
+    var f=geo(cur);if(anim){anim.cancel();}
+    var left=Math.min(f.x,g.x),right=Math.max(f.x+f.w,g.x+g.w);
+    lens.style.left=g.x+"px";lens.style.width=g.w+"px";
+    anim=lens.animate([
+      {left:f.x+"px",width:f.w+"px"},
+      {left:left+"px",width:(right-left)+"px",offset:.42},
+      {left:g.x+"px",width:g.w+"px"}
+    ],{duration:460,easing:SPRING,fill:"none"});
+    anim.onfinish=function(){anim=null;};
+    cur=el;
+  }
+  function active(){return nav.querySelector(".bn-item.active");}
+  function sync(animate){place(active(),animate);}
+  function init(){
+    nav=document.getElementById("bottomNav");lens=document.getElementById("bnLens");if(!nav||!lens)return;
+    items().forEach(function(b){
+      b.addEventListener("pointerdown",function(){nav.classList.add("pressing");place(b,true);});
+    });
+    function up(){nav.classList.remove("pressing");clearTimeout(pressT);pressT=setTimeout(function(){sync(true);},420);}
+    ["pointerup","pointercancel","pointerleave"].forEach(function(t){nav.addEventListener(t,up);});
+    if(window.MutationObserver){var mo=new MutationObserver(function(){clearTimeout(pressT);pressT=setTimeout(function(){sync(true);},30);});items().forEach(function(b){mo.observe(b,{attributes:true,attributeFilter:["class"]});});}
+    window.addEventListener("resize",function(){sync(false);});
+    if(window.ResizeObserver)new ResizeObserver(function(){sync(false);}).observe(nav);
+    sync(false);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
@@ -1645,6 +1697,7 @@ loadDB();
 </div>
 <div class="bottom-nav-wrap">
   <div class="bottom-nav" id="bottomNav">
+    <span class="bn-lens" id="bnLens" aria-hidden="true"></span>
     <button class="bn-item" id="bnYr" aria-label="إضافة سنة" onclick="toggleAddYr()">
       <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>
     </button>
