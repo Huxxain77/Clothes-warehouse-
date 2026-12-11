@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11a">
+<meta name="app-version" content="2026-12-11b">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -57,6 +57,33 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
 .ci.picked{background:rgba(var(--gold-rgb),.18)}
 @keyframes cmin{from{opacity:0;transform:scale(.92) translateY(-4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cmenu{animation:none}}
+.tl-page{position:fixed;inset:0;z-index:170;background:var(--bg);display:none;flex-direction:column;font-family:'Cairo',sans-serif;color:var(--txt)}
+.tl-page.on{display:flex;animation:tlin .24s var(--ease-drawer,ease)}
+@keyframes tlin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tl-page.on{animation:none}}
+.tl-hdr{display:flex;align-items:center;gap:.7rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) 1rem .7rem;background:var(--surf);border-bottom:1px solid var(--brd)}
+.tl-back{width:40px;height:40px;border-radius:12px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-size:1.4rem;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl-title{font-weight:800;font-size:1.05rem;flex:1}
+.tl-sync{font-size:.74rem;color:var(--mut)}
+.tl-tabs{display:flex;gap:.4rem;padding:.7rem 1rem 0;max-width:520px;width:100%;margin:0 auto}
+.tl-tabs button{flex:1;padding:.6rem .3rem;border-radius:11px;border:1px solid var(--brd);background:var(--surf);color:var(--mut);font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl-tabs button.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.tl-body{flex:1;overflow:auto;padding:1rem 1rem calc(7rem + env(safe-area-inset-bottom,0px));max-width:520px;width:100%;margin:0 auto;overscroll-behavior:contain}
+.tl-view{display:none}.tl-view.on{display:block}
+.tl-lb{display:block;font-size:.8rem;color:var(--mut);margin:.9rem 0 .35rem}
+.tl-lb:first-child{margin-top:0}
+.tl-in{width:100%;padding:.75rem .9rem;border-radius:11px;border:1px solid var(--brd);background:var(--surf);color:var(--txt);font-family:inherit;font-size:16px;outline:none;direction:rtl;-webkit-user-select:text;user-select:text}
+.tl-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--gold-rgb),.18)}
+.tl-btn{margin-top:1rem;width:100%;padding:.8rem;border:none;border-radius:11px;background:var(--gold);color:var(--on);font-family:inherit;font-size:.95rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl-btn:active{transform:scale(.98)}.tl-btn:disabled{opacity:.45}
+.tl-sec{font-size:.8rem;color:var(--mut);margin:1.5rem 0 .6rem}
+.tl-list{list-style:none;margin:.8rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.tl-sec+.tl-list{margin-top:0}
+.tl-row{background:var(--surf);border:1px solid var(--brd);border-radius:12px;padding:.7rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.tl-nm{font-weight:700;font-size:.93rem}.tl-sb{font-size:.78rem;color:var(--mut);margin-top:2px;unicode-bidi:isolate}
+.tl-bd{display:inline-block;margin-top:5px;font-size:.74rem;padding:2px 9px;border-radius:20px;background:var(--surf2);color:var(--gold);border:1px solid var(--brd)}
+.tl-del{border:none;background:none;color:var(--red);font-family:inherit;font-size:.8rem;cursor:pointer;padding:.5rem .6rem;border-radius:9px;min-height:40px}
+.tl-empty{color:var(--mut);font-size:.88rem;text-align:center;padding:1.8rem .8rem;border:1px dashed var(--brd);border-radius:12px;list-style:none}
 .theme-btn:active{transform:scale(.92)}
 html{transition:background-color .25s ease}
 html{background:var(--bg);overscroll-behavior-y:none}
@@ -688,7 +715,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11a";
+var APP_VERSION="2026-12-11b";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1309,6 +1336,106 @@ window.addEventListener("resize",closeCellMenu);
     window.addEventListener("resize",upd);upd();
   });
 })();
+
+/* ===== الخياطون ===== */
+var TL_URL="https://firestore.googleapis.com/v1/projects/"+FB_PROJECT+"/databases/(default)/documents/warehouse/tailors";
+var tl={tailors:[]},tlLoaded=false,tlTimer=null,tlView="search";
+function tlLocal(){try{var r=JSON.parse(localStorage.getItem("wh_tl")||"null");if(r&&r.tailors)tl=r;}catch(e){}}
+function tlSyncTxt(t){var e=document.getElementById("tlSync");if(e)e.textContent=t||"";}
+function tlSave(){
+  try{localStorage.setItem("wh_tl",JSON.stringify(tl));}catch(e){}
+  clearTimeout(tlTimer);tlSyncTxt("⏳ حفظ...");
+  tlTimer=setTimeout(tlPush,1200);
+}
+function tlPush(){
+  fetch(TL_URL+"?key="+FB_API_KEY,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(toFS(tl))})
+    .then(function(r){tlSyncTxt(r.ok?"☁️ محفوظ":"⚠️ محلي فقط");})
+    .catch(function(){tlSyncTxt("📵 محلي فقط");});
+}
+function tlLoad(){
+  tlLocal();tlRenderAll();
+  if(!navigator.onLine){tlLoaded=true;tlSyncTxt("📵 محلي");return;}
+  tlSyncTxt("⏳ تحميل...");
+  fetch(TL_URL+"?key="+FB_API_KEY).then(function(r){return r.ok?r.json():null;}).then(function(doc){
+    if(doc&&doc.fields){var c=fromFS(doc);if(c&&c.tailors){tl=c;try{localStorage.setItem("wh_tl",JSON.stringify(tl));}catch(e){}}tlSyncTxt("☁️ متزامن");}
+    else{tlSyncTxt("☁️ جاهز");if(tl.tailors.length)tlPush();}
+    tlLoaded=true;tlRenderAll();
+  }).catch(function(){tlLoaded=true;tlSyncTxt("📵 محلي");});
+}
+function tlUid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function tlEsc(x){return String(x).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function openTailors(){
+  var p=document.getElementById("tlPage");p.classList.add("on");p.setAttribute("aria-hidden","false");
+  if(!tlLoaded)tlLoad();else tlRenderAll();
+  history.pushState({tl:1},"");
+}
+function closeTailors(fromPop){
+  var p=document.getElementById("tlPage");if(!p.classList.contains("on"))return;
+  p.classList.remove("on");p.setAttribute("aria-hidden","true");
+  if(!fromPop&&history.state&&history.state.tl)history.back();
+}
+window.addEventListener("popstate",function(){closeTailors(true);});
+function tlTab(v){
+  tlView=v;
+  document.querySelectorAll("#tlTabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});
+  document.querySelectorAll(".tl-view").forEach(function(x){x.classList.toggle("on",x.id==="tlv-"+v);});
+  tlRenderAll();
+}
+function tlRenderAll(){tlRenderTailors();tlFillSel();tlRenderCust();tlRenderSearch();}
+function tlAddTailor(){
+  var i=document.getElementById("tlTN"),n=i.value.trim();
+  if(!n){toast("اكتب اسم الخياط","err");return;}
+  var nn=normName(n);
+  if(tl.tailors.some(function(t){return normName(t.name)===nn;})){toast("هذا الخياط موجود","err");return;}
+  tl.tailors.push({id:tlUid(),name:n,customers:[]});tlSave();i.value="";tlRenderAll();toast("تمت إضافة الخياط","ok");
+}
+function tlDelTailor(id){
+  var t=tl.tailors.filter(function(x){return x.id===id;})[0];if(!t)return;
+  if(t.customers.length&&!confirm("حذف الخياط «"+t.name+"» مع "+t.customers.length+" زبون؟"))return;
+  tl.tailors=tl.tailors.filter(function(x){return x.id!==id;});tlSave();tlRenderAll();
+}
+function tlRenderTailors(){
+  var ul=document.getElementById("tlTL");if(!ul)return;
+  if(!tl.tailors.length){ul.innerHTML='<li class="tl-empty">لا يوجد خياطون مسجّلون بعد</li>';return;}
+  ul.innerHTML=tl.tailors.map(function(t){return '<li class="tl-row"><div><div class="tl-nm">'+tlEsc(t.name)+'</div><div class="tl-sb">'+t.customers.length+' زبون</div></div><button type="button" class="tl-del" onclick="tlDelTailor(\''+t.id+'\')">حذف</button></li>';}).join("");
+}
+function tlFillSel(){
+  var sel=document.getElementById("tlCT");if(!sel)return;var prev=sel.value;
+  if(!tl.tailors.length){sel.innerHTML='<option value="">لا يوجد خياطون — أضف خياطاً أولاً</option>';document.getElementById("tlAddC").disabled=true;return;}
+  document.getElementById("tlAddC").disabled=false;
+  sel.innerHTML=tl.tailors.map(function(t){return '<option value="'+t.id+'">'+tlEsc(t.name)+'</option>';}).join("");
+  if(prev&&tl.tailors.some(function(t){return t.id===prev;}))sel.value=prev;
+}
+function tlAddCust(){
+  var tid=document.getElementById("tlCT").value,ni=document.getElementById("tlCN"),pi=document.getElementById("tlCP");
+  var n=ni.value.trim(),p=pi.value.trim();
+  if(!tid){toast("اختر خياطاً أولاً","err");return;}
+  if(!n){toast("اكتب اسم الزبون","err");return;}
+  var t=tl.tailors.filter(function(x){return x.id===tid;})[0];if(!t)return;
+  var nn=normName(n),dupT=null;
+  tl.tailors.forEach(function(x){x.customers.forEach(function(c){if(normName(c.name)===nn)dupT=x;});});
+  if(dupT&&!confirm("«"+n+"» مسجّل مسبقاً عند الخياط «"+dupT.name+"». أضيفه أيضاً؟"))return;
+  t.customers.push({id:tlUid(),name:n,phone:p,t:Date.now()});tlSave();ni.value="";pi.value="";tlRenderAll();toast("تمت إضافة الزبون","ok");
+}
+function tlDelCust(tid,cid){
+  var t=tl.tailors.filter(function(x){return x.id===tid;})[0];if(!t)return;
+  t.customers=t.customers.filter(function(c){return c.id!==cid;});tlSave();tlRenderAll();
+}
+function tlRenderCust(){
+  var ul=document.getElementById("tlCL");if(!ul)return;
+  var sel=document.getElementById("tlCT");var t=tl.tailors.filter(function(x){return x.id===sel.value;})[0];
+  if(!t||!t.customers.length){ul.innerHTML='<li class="tl-empty">لا يوجد زبائن لهذا الخياط بعد</li>';return;}
+  ul.innerHTML=t.customers.slice().reverse().map(function(c){return '<li class="tl-row"><div><div class="tl-nm">'+tlEsc(c.name)+'</div>'+(c.phone?'<div class="tl-sb">'+tlEsc(c.phone)+'</div>':'')+'</div><button type="button" class="tl-del" onclick="tlDelCust(\''+t.id+'\',\''+c.id+'\')">حذف</button></li>';}).join("");
+}
+function tlRenderSearch(){
+  var ul=document.getElementById("tlRes");if(!ul)return;
+  var q=normName(document.getElementById("tlQ").value);
+  if(!q){ul.innerHTML='<li class="tl-empty">اكتب اسم الزبون للبحث</li>';return;}
+  var out=[];tl.tailors.forEach(function(t){t.customers.forEach(function(c){if(normName(c.name).indexOf(q)>-1)out.push({c:c,t:t});});});
+  if(!out.length){ul.innerHTML='<li class="tl-empty">لا توجد نتائج مطابقة</li>';return;}
+  ul.innerHTML=out.map(function(r){return '<li class="tl-row"><div><div class="tl-nm">'+tlEsc(r.c.name)+'</div>'+(r.c.phone?'<div class="tl-sb">'+tlEsc(r.c.phone)+'</div>':'')+'<span class="tl-bd">الخياط: '+tlEsc(r.t.name)+'</span></div></li>';}).join("");
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("tlPage").classList.contains("on")&&!document.querySelector(".ov.on"))closeTailors();});
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
@@ -1377,6 +1504,42 @@ function doImportExcel(file,yr,input){
 loadDB();
 
 </script>
+<div class="tl-page" id="tlPage" aria-hidden="true">
+  <div class="tl-hdr">
+    <button type="button" class="tl-back" onclick="closeTailors()" aria-label="رجوع">›</button>
+    <div class="tl-title">✂️ الخياطون وزبائنهم</div>
+    <span class="tl-sync" id="tlSync"></span>
+  </div>
+  <div class="tl-tabs" id="tlTabs">
+    <button type="button" data-v="search" class="on" onclick="tlTab('search')">🔍 بحث</button>
+    <button type="button" data-v="customer" onclick="tlTab('customer')">＋ زبون</button>
+    <button type="button" data-v="tailor" onclick="tlTab('tailor')">✂ خياط</button>
+  </div>
+  <div class="tl-body">
+    <section class="tl-view on" id="tlv-search">
+      <input class="tl-in" type="text" id="tlQ" placeholder="اكتب اسم الزبون..." oninput="tlRenderSearch()" autocomplete="off">
+      <ul class="tl-list" id="tlRes"></ul>
+    </section>
+    <section class="tl-view" id="tlv-customer">
+      <label class="tl-lb" for="tlCT">الخياط</label>
+      <select class="tl-in" id="tlCT" onchange="tlRenderCust()"></select>
+      <label class="tl-lb" for="tlCN">اسم الزبون</label>
+      <input class="tl-in" type="text" id="tlCN" placeholder="اسم الزبون" autocomplete="off">
+      <label class="tl-lb" for="tlCP">رقم الجوال (اختياري)</label>
+      <input class="tl-in" type="tel" id="tlCP" placeholder="05xxxxxxxx" inputmode="tel" autocomplete="off">
+      <button type="button" class="tl-btn" id="tlAddC" onclick="tlAddCust()">إضافة الزبون</button>
+      <div class="tl-sec">زبائن هذا الخياط</div>
+      <ul class="tl-list" id="tlCL"></ul>
+    </section>
+    <section class="tl-view" id="tlv-tailor">
+      <label class="tl-lb" for="tlTN">اسم الخياط</label>
+      <input class="tl-in" type="text" id="tlTN" placeholder="مثال: أبو محمد" autocomplete="off">
+      <button type="button" class="tl-btn" onclick="tlAddTailor()">إضافة الخياط</button>
+      <div class="tl-sec">قائمة الخياطين</div>
+      <ul class="tl-list" id="tlTL"></ul>
+    </section>
+  </div>
+</div>
 <div class="bottom-nav-wrap">
   <div class="bottom-nav" id="bottomNav">
     <button class="bn-item" id="bnYr" aria-label="إضافة سنة" onclick="toggleAddYr()">
@@ -1387,6 +1550,9 @@ loadDB();
     </button>
     <button class="bn-item" aria-label="استيراد Excel" onclick="document.getElementById('xlsxInput').click()">
       <svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 17.5v1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg>
+    </button>
+      <button class="bn-item" id="bnTl" aria-label="الخياطون" onclick="openTailors()">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6 20 16M8.2 16.4 20 8"/></svg>
     </button>
   </div>
 </div>
