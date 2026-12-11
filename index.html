@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11c">
+<meta name="app-version" content="2026-12-11d">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -720,7 +720,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11c";
+var APP_VERSION="2026-12-11d";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1444,6 +1444,15 @@ function tlRenderSearch(){
   ul.innerHTML=out.map(function(r){return '<li class="tl-row"><div><div class="tl-nm">'+tlEsc(r.c.name)+(r.c.k?'<span class="tl-k">👕 '+tlKTxt(r.c.k)+'</span>':'')+'</div>'+(r.c.phone?'<div class="tl-sb">'+tlEsc(r.c.phone)+'</div>':'')+'<span class="tl-bd">الخياط: '+tlEsc(r.t.name)+'</span></div></li>';}).join("");
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("tlPage").classList.contains("on")&&!document.querySelector(".ov.on"))closeTailors();});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.isComposing)return;
+  var id=e.target&&e.target.id,$=function(x){return document.getElementById(x);};
+  if(id==="tlCN"){e.preventDefault();$("tlCP").focus();}
+  else if(id==="tlCP"){e.preventDefault();var k=$("tlCK");k.focus();k.select();}
+  else if(id==="tlCK"){e.preventDefault();$("tlAddC").click();setTimeout(function(){var n=$("tlCN");if(n&&!n.value)n.focus();},0);}
+  else if(id==="tlTN"){e.preventDefault();tlAddTailor();}
+  else if(id==="tlQ"){e.preventDefault();e.target.blur();}
+});
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
@@ -1525,25 +1534,25 @@ loadDB();
   </div>
   <div class="tl-body">
     <section class="tl-view on" id="tlv-search">
-      <input class="tl-in" type="text" id="tlQ" placeholder="اكتب اسم الزبون..." oninput="tlRenderSearch()" autocomplete="off">
+      <input class="tl-in" type="text" id="tlQ" enterkeyhint="search" placeholder="اكتب اسم الزبون..." oninput="tlRenderSearch()" autocomplete="off">
       <ul class="tl-list" id="tlRes"></ul>
     </section>
     <section class="tl-view" id="tlv-customer">
       <label class="tl-lb" for="tlCT">الخياط</label>
       <select class="tl-in" id="tlCT" onchange="tlRenderCust()"></select>
       <label class="tl-lb" for="tlCN">اسم الزبون</label>
-      <input class="tl-in" type="text" id="tlCN" placeholder="اسم الزبون" autocomplete="off">
+      <input class="tl-in" type="text" id="tlCN" enterkeyhint="next" placeholder="اسم الزبون" autocomplete="off">
       <label class="tl-lb" for="tlCP">رقم الجوال (اختياري)</label>
-      <input class="tl-in" type="tel" id="tlCP" placeholder="05xxxxxxxx" inputmode="tel" autocomplete="off">
+      <input class="tl-in" type="tel" id="tlCP" enterkeyhint="next" placeholder="05xxxxxxxx" inputmode="tel" autocomplete="off">
       <label class="tl-lb" for="tlCK">عدد الثياب</label>
-      <div class="tl-step"><button type="button" onclick="tlStep(-1)" aria-label="إنقاص">−</button><input class="tl-in" type="number" id="tlCK" value="1" min="1" max="99" inputmode="numeric"><button type="button" onclick="tlStep(1)" aria-label="زيادة">+</button></div>
+      <div class="tl-step"><button type="button" onclick="tlStep(-1)" aria-label="إنقاص">−</button><input class="tl-in" type="number" id="tlCK" enterkeyhint="done" value="1" min="1" max="99" inputmode="numeric"><button type="button" onclick="tlStep(1)" aria-label="زيادة">+</button></div>
       <button type="button" class="tl-btn" id="tlAddC" onclick="tlAddCust()">إضافة الزبون</button>
       <div class="tl-sec">زبائن هذا الخياط</div>
       <ul class="tl-list" id="tlCL"></ul>
     </section>
     <section class="tl-view" id="tlv-tailor">
       <label class="tl-lb" for="tlTN">اسم الخياط</label>
-      <input class="tl-in" type="text" id="tlTN" placeholder="مثال: أبو محمد" autocomplete="off">
+      <input class="tl-in" type="text" id="tlTN" enterkeyhint="done" placeholder="مثال: أبو محمد" autocomplete="off">
       <button type="button" class="tl-btn" onclick="tlAddTailor()">إضافة الخياط</button>
       <div class="tl-sec">قائمة الخياطين</div>
       <ul class="tl-list" id="tlTL"></ul>
