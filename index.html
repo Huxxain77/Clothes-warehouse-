@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11j">
+<meta name="app-version" content="2026-12-11k">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -94,6 +94,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;
 /* ===== polish v2: motion + details ===== */
 :root{--ease-in-out:cubic-bezier(.77,0,.175,1)}
 :where(button,[role=button],.ci,.yr-card,select,input):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:root.tl-open .bottom-nav-wrap{z-index:175}
 .tl-page.closing{animation:tlout .16s var(--ease-out) forwards;pointer-events:none}
 @keyframes tlout{to{opacity:0;transform:translateY(10px)}}
 .tl-view.on{animation:tlv .2s var(--ease-out)}
@@ -765,7 +766,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11j";
+var APP_VERSION="2026-12-11k";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -1417,13 +1418,16 @@ function tlLoad(){
 }
 function tlUid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function tlEsc(x){return String(x).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function toggleTailors(){if(document.getElementById("tlPage").classList.contains("on")&&!document.getElementById("tlPage").classList.contains("closing"))closeTailors();else openTailors();}
 function openTailors(){
+  document.documentElement.classList.add("tl-open");var bt=document.getElementById("bnTl");if(bt)bt.classList.add("active");
   var p=document.getElementById("tlPage");p.classList.remove("closing");p.classList.add("on");p.setAttribute("aria-hidden","false");
   if(!tlLoaded)tlLoad();else tlRenderAll();
   history.pushState({tl:1},"");
 }
 function closeTailors(fromPop){
   var p=document.getElementById("tlPage");if(!p.classList.contains("on"))return;
+  document.documentElement.classList.remove("tl-open");var bt=document.getElementById("bnTl");if(bt)bt.classList.remove("active");
   p.setAttribute("aria-hidden","true");
   var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(rm){p.classList.remove("on");}else{p.classList.add("closing");setTimeout(function(){p.classList.remove("on","closing");},160);}
@@ -1532,6 +1536,7 @@ document.addEventListener("keydown",function(e){
   }
   vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);document.addEventListener("focusin",function(){[50,250,500].forEach(function(t){setTimeout(kb,t);});});document.addEventListener("focusout",function(){[50,250,500].forEach(function(t){setTimeout(kb,t);});});window.addEventListener("orientationchange",kb);kb();
 })();
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".bn-item");if(b&&b.id!=="bnTl"&&document.getElementById("tlPage").classList.contains("on"))closeTailors();},true);
 function copyName(name){
   navigator.clipboard.writeText(name).then(function(){
     toast("تم نسخ: "+name,"ok");
@@ -1649,7 +1654,7 @@ loadDB();
     <button class="bn-item" aria-label="استيراد Excel" onclick="document.getElementById('xlsxInput').click()">
       <svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 17.5v1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg>
     </button>
-      <button class="bn-item" id="bnTl" aria-label="الخياطون" onclick="openTailors()">
+      <button class="bn-item" id="bnTl" aria-label="الخياطون" onclick="toggleTailors()">
       <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6 20 16M8.2 16.4 20 8"/></svg>
     </button>
   </div>
