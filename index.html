@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-13a">
+<meta name="app-version" content="2026-12-13b">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -783,7 +783,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-13a";
+var APP_VERSION="2026-12-13b";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -832,8 +832,8 @@ function getAllNames(yr){
 }
 function colColor(yr,colId){var cols=getCols(yr),idx=cols.findIndex(function(c){return c.id===colId;});return COL_COLORS[idx%COL_COLORS.length]||"#888";}
 
-function goHome(){CY=null;document.getElementById("pgHome").classList.add("on");document.getElementById("pgYear").classList.remove("on");document.getElementById("bc").style.display="none";document.body.classList.add("has-bottom-nav");document.querySelector(".bottom-nav-wrap").style.display="flex";renderHome();}
-function goYear(yr){CY=yr;document.getElementById("pgHome").classList.remove("on");document.getElementById("pgYear").classList.add("on");document.getElementById("bc").style.display="flex";document.body.classList.remove("has-bottom-nav");document.querySelector(".bottom-nav-wrap").style.display="none";document.getElementById("bcYr").textContent=yr;document.getElementById("yrSrch").value="";document.getElementById("yrAcDrop").classList.remove("on");renderYearPage();}
+function goHome(){if(CY&&history.state&&history.state.yr){history.back();return;}CY=null;document.getElementById("pgHome").classList.add("on");document.getElementById("pgYear").classList.remove("on");document.getElementById("bc").style.display="none";document.body.classList.add("has-bottom-nav");document.querySelector(".bottom-nav-wrap").style.display="flex";renderHome();}
+function goYear(yr){if(!(history.state&&history.state.yr))history.pushState({yr:1},"");CY=yr;document.getElementById("pgHome").classList.remove("on");document.getElementById("pgYear").classList.add("on");document.getElementById("bc").style.display="flex";document.body.classList.remove("has-bottom-nav");document.querySelector(".bottom-nav-wrap").style.display="none";document.getElementById("bcYr").textContent=yr;document.getElementById("yrSrch").value="";document.getElementById("yrAcDrop").classList.remove("on");renderYearPage();}
 
 function renderHome(){
   var grid=document.getElementById("yrGrid"),years=Object.keys(db).sort(function(a,b){return b-a;});
@@ -1460,7 +1460,7 @@ function closeTailors(fromPop){
   if(rm){p.classList.remove("on");}else{p.classList.add("closing");setTimeout(function(){p.classList.remove("on","closing");},160);}
   if(!fromPop&&history.state&&history.state.tl)history.back();
 }
-window.addEventListener("popstate",function(){closeTailors(true);});
+window.addEventListener("popstate",function(){if(document.getElementById("tlPage").classList.contains("on")){closeTailors(true);return;}if(CY)goHome();});
 function tlTab(v){
   tlView=v;
   document.querySelectorAll("#tlTabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});
