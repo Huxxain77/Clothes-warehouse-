@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11u">
+<meta name="app-version" content="2026-12-13a">
 <script>window.__T={};window.__mark=function(k){if(window.__T[k]==null)window.__T[k]=Math.round(performance.now())};__mark('html')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#E6E4DF">
@@ -303,6 +303,8 @@ tr:hover .del-r{opacity:1}
 
 /* BOTTOM NAV BAR — floating dark pill (Instagram style) */
 :root.kb-open .bottom-nav-wrap{bottom:calc(.55rem + 0px)}
+.bottom-nav-wrap{transition:opacity .22s var(--ease-out,ease)}
+:root.kb-moving .bottom-nav-wrap{opacity:0;pointer-events:none;transition-duration:.1s}
 .bottom-nav-wrap{position:fixed;bottom:calc(1.7rem + env(safe-area-inset-bottom,0px));transform:translate3d(0,calc(var(--kb,0px) * -1),0);will-change:transform;left:0;right:0;display:flex;justify-content:center;z-index:95;padding:0 1rem;pointer-events:none}
 .bottom-nav{
   display:flex;align-items:center;justify-content:space-between;gap:.25rem;
@@ -558,7 +560,7 @@ body.has-bottom-nav .toast{bottom:calc(7.4rem + env(safe-area-inset-bottom,0px))
     </div>
     <div class="srch-bar" id="srchBar">
       <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
-        <span style="color:var(--mut);font-size:.82rem">بحث في كل السنوات</span>
+        <span style="color:var(--mut);font-size:.82rem">البحث في سنة:</span>
         <span id="srchCount"></span>
       </div>
       <div class="srch-box-wrap">
@@ -570,7 +572,7 @@ body.has-bottom-nav .toast{bottom:calc(7.4rem + env(safe-area-inset-bottom,0px))
         </div>
         <div class="ac-drop" id="gAcDrop"></div>
       </div>
-      <select class="yr-sel" id="srchYrSel" onchange="gSearch()"><option value="">كل السنوات</option></select>
+      <select class="yr-sel" id="srchYrSel" onchange="srchYrTouched=true;gSearch()"><option value="">كل السنوات</option></select>
     </div>
     <div class="yr-grid" id="yrGrid"></div>
   </div>
@@ -781,7 +783,7 @@ function pushCloud(){
     .catch(function(){cloudBadge("📵 محلي فقط","warn");});
 }
 
-var APP_VERSION="2026-12-11u";
+var APP_VERSION="2026-12-13a";
 function applyTheme(t,save){document.documentElement.setAttribute("data-theme",t);if(save){try{localStorage.setItem("wh_theme",t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#1E1D1A":"#E6E4DF";var b=document.getElementById("themeBtn");if(b){b.textContent=t==="dark"?"☀️":"🌙";if(save){b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");}}}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);}
 (function(){applyTheme(document.documentElement.getAttribute("data-theme")||"light",false);try{if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){var st=null;try{st=localStorage.getItem("wh_theme")}catch(x){}if(st!=="dark"&&st!=="light")applyTheme(e.matches?"dark":"light",false);});}}catch(e){}})();
@@ -859,6 +861,7 @@ function renderHome(){
     });
   }
   var sel=document.getElementById("srchYrSel"),cur=sel.value;
+  if(!srchYrTouched){var nums=years.map(Number).filter(function(n){return !isNaN(n);});cur=nums.length?String(Math.max.apply(null,nums)):"";}
   sel.innerHTML='<option value="">كل السنوات</option>';
   years.forEach(function(yr){var o=document.createElement("option");o.value=yr;o.textContent=yr;if(yr===cur)o.selected=true;sel.appendChild(o);});
 }
@@ -882,6 +885,7 @@ function clearYrSrch(){
   renderTable("");
 }
 
+var srchYrTouched=false;
 function gSearch(){
   var q=document.getElementById("gSrch").value.trim();
   var fy=document.getElementById("srchYrSel").value;
@@ -1550,22 +1554,29 @@ document.addEventListener("keydown",function(e){
 });
 (function(){
   var vv=window.visualViewport;if(!vv)return;
-  var cur=0,raf=0,r=document.documentElement;
+  var cur=0,raf=0,st=0,r=document.documentElement;
   function target(){
     var lh=Math.max(r.clientHeight,innerHeight);
     var k=Math.max(0,lh-vv.height-Math.max(0,vv.offsetTop));
     return k>120?k:0;
   }
+  function apply(){r.style.setProperty("--kb",(Math.round(cur*2)/2)+"px");r.classList.toggle("kb-open",cur>1);}
   function step(){
     raf=0;var t=target();
     cur+=(t-cur)*0.28;
     if(Math.abs(t-cur)<0.4)cur=t;
-    r.style.setProperty("--kb",(Math.round(cur*2)/2)+"px");
-    r.classList.toggle("kb-open",t>0||cur>1);
+    apply();
     if(cur!==t)raf=requestAnimationFrame(step);
   }
   function kick(){if(!raf)raf=requestAnimationFrame(step);}
-  vv.addEventListener("resize",kick);vv.addEventListener("scroll",kick);window.addEventListener("orientationchange",kick);
+  /* أثناء التمرير مع الكيبورد: يختفي الشريط بنعومة ثم يظهر في مكانه بعد ما يهدأ التمرير (بدون اهتزاز) */
+  function onScroll(){
+    if(!(cur>1||target()>0))return;
+    r.classList.add("kb-moving");
+    clearTimeout(st);
+    st=setTimeout(function(){cur=target();apply();requestAnimationFrame(function(){r.classList.remove("kb-moving");});},170);
+  }
+  vv.addEventListener("resize",kick);vv.addEventListener("scroll",onScroll);window.addEventListener("orientationchange",kick);
   document.addEventListener("focusin",function(){[50,250,500].forEach(function(t){setTimeout(kick,t);});});
   document.addEventListener("focusout",function(){[50,250,500].forEach(function(t){setTimeout(kick,t);});});
   kick();
